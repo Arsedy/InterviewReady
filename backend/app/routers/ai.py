@@ -74,8 +74,8 @@ async def recommend_next() -> dict:
     )
 
     try:
-        content, model = await chat_with_ollama(system_prompt, user_prompt, temperature=0.3)
-        return {"content": content, "model": model, "source": "ollama", "offline_notice": None}
+        content, model, source = await chat_with_ollama(system_prompt, user_prompt, temperature=0.3)
+        return {"content": content, "model": model, "source": source, "offline_notice": None}
     except OllamaUnavailableError as exc:
         fallback = _heuristic_recommendation(dsa_items, design_items)
         return {
@@ -128,8 +128,8 @@ async def get_hint(payload: HintRequest) -> dict:
         )
 
     try:
-        content, model = await chat_with_ollama(system_prompt, user_prompt, temperature=0.35)
-        return {"content": content, "model": model, "source": "ollama", "offline_notice": None}
+        content, model, source = await chat_with_ollama(system_prompt, user_prompt, temperature=0.35)
+        return {"content": content, "model": model, "source": source, "offline_notice": None}
     except OllamaUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -162,8 +162,8 @@ async def review_work(payload: ReviewRequest) -> dict:
         user_prompt = f"System design document:\n{payload.current_work or item['markdown']}"
 
     try:
-        content, model = await chat_with_ollama(system_prompt, user_prompt, temperature=0.3)
-        return {"content": content, "model": model, "source": "ollama", "offline_notice": None}
+        content, model, source = await chat_with_ollama(system_prompt, user_prompt, temperature=0.3)
+        return {"content": content, "model": model, "source": source, "offline_notice": None}
     except OllamaUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -206,7 +206,7 @@ async def generate_design_prompt(payload: GenerateDesignRequest) -> dict:
     )
 
     try:
-        raw, _model = await chat_with_ollama(system_prompt, user_prompt, temperature=0.6)
+        raw, _model, _source = await chat_with_ollama(system_prompt, user_prompt, temperature=0.6)
     except OllamaUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 

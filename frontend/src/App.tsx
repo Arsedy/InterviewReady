@@ -17,10 +17,17 @@ import { SystemDesignDashboard } from "./pages/SystemDesignDashboard";
 import { SystemDesignWorkspace } from "./pages/SystemDesignWorkspace";
 
 const DEFAULT_SETTINGS: SettingsModel = {
-  ollama_base_url: "http://localhost:11434",
-  ollama_model: "qwen2.5:7b",
+  ai_provider: "ollama",
+  ai_target: "local",
+  local_ai_url: "http://localhost:11434",
+  external_ai_url: "",
+  active_ai_url: "http://localhost:11434",
+  ai_model: "qwen2.5:7b",
+  has_api_key: false,
   default_language: "py",
   autosave: true,
+  ollama_base_url: "http://localhost:11434",
+  ollama_model: "qwen2.5:7b",
 };
 
 export function App() {

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
 from pathlib import Path
 
 import pytest
@@ -13,23 +11,52 @@ from app.main import app
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:19999")
+    monkeypatch.setenv("LOCAL_AI_URL", "http://127.0.0.1:19999")
+    monkeypatch.delenv("EXTERNAL_AI_URL", raising=False)
+    monkeypatch.delenv("AI_TARGET", raising=False)
+    monkeypatch.delenv("AI_PROVIDER", raising=False)
+    monkeypatch.delenv("AI_API_KEY", raising=False)
     return TestClient(app)
 
 
-def test_health_and_settings_local_enforcement(client: TestClient) -> None:
+def test_health_and_ai_settings_local_and_external(client: TestClient, tmp_path: Path) -> None:
     res = client.get("/api/health")
     assert res.status_code == 200
     assert res.json()["status"] == "ok"
 
-    bad = client.put("/api/settings", json={"ollama_base_url": "https://api.openai.com"})
+    bad = client.put("/api/settings", json={"local_ai_url": "ftp://invalid"})
     assert bad.status_code == 400
-    assert "local-only" in bad.json()["detail"].lower()
 
-    good = client.put("/api/settings", json={"ollama_model": "llama3.1:8b", "autosave": False})
-    assert good.status_code == 200
-    assert good.json()["ollama_model"] == "llama3.1:8b"
-    assert good.json()["autosave"] is False
+    # External target requires external_ai_url
+    missing_ext = client.put("/api/settings", json={"ai_target": "external", "external_ai_url": ""})
+    assert missing_ext.status_code == 400
+
+    # Configure external vLLM / OpenAI-compatible endpoint with API key
+    updated = client.put(
+        "/api/settings",
+        json={
+            "ai_provider": "openai_compatible",
+            "ai_target": "external",
+            "local_ai_url": "http://host.docker.internal:11434",
+            "external_ai_url": "https://vllm.example.internal:8000/v1",
+            "ai_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "ai_api_key": "sk-local-test-secret",
+            "autosave": False,
+        },
+    )
+    assert updated.status_code == 200
+    body = updated.json()
+    assert body["ai_provider"] == "openai_compatible"
+    assert body["ai_target"] == "external"
+    assert body["active_ai_url"] == "https://vllm.example.internal:8000/v1"
+    assert body["ai_model"] == "Qwen/Qwen2.5-Coder-7B-Instruct"
+    assert body["has_api_key"] is True
+    assert body["autosave"] is False
+
+    # Verify secret key is NOT leaked into settings.json
+    settings_raw = (tmp_path / "settings.json").read_text(encoding="utf-8")
+    assert "sk-local-test-secret" not in settings_raw
+    assert (tmp_path / ".ai_key").exists()
 
 
 def test_dsa_crud_and_python_runner(client: TestClient, tmp_path: Path) -> None:
@@ -67,7 +94,7 @@ def test_dsa_crud_and_python_runner(client: TestClient, tmp_path: Path) -> None:
     assert body["timed_out"] is False
 
 
-def test_system_design_crud_and_offline_ollama_graceful(client: TestClient, tmp_path: Path) -> None:
+def test_system_design_crud_and_offline_ai_graceful(client: TestClient, tmp_path: Path) -> None:
     created = client.post(
         "/api/system-design",
         json={"title": "Chat System", "difficulty": "medium", "tags": ["websockets"]},

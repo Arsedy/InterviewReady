@@ -7,6 +7,8 @@ from pydantic import BaseModel, Field
 Difficulty = Literal["easy", "medium", "hard"]
 Status = Literal["todo", "solved", "review"]
 AllowedExt = Literal["py", "ts", "js", "cpp", "java", "go", "rs"]
+AiProvider = Literal["ollama", "openai_compatible"]
+AiTarget = Literal["local", "external"]
 
 
 class DsaProblemMeta(BaseModel):
@@ -100,21 +102,38 @@ class SystemDesignSaveNotesRequest(BaseModel):
 
 
 class SettingsModel(BaseModel):
-    ollama_base_url: str
-    ollama_model: str
+    ai_provider: AiProvider = "ollama"
+    ai_target: AiTarget = "local"
+    local_ai_url: str
+    external_ai_url: str = ""
+    active_ai_url: str
+    ai_model: str
+    has_api_key: bool = False
     default_language: AllowedExt = "py"
     autosave: bool = True
+    # Legacy aliases for backwards compatibility
+    ollama_base_url: str
+    ollama_model: str
 
 
 class SettingsUpdateRequest(BaseModel):
-    ollama_base_url: str | None = None
-    ollama_model: str | None = None
+    ai_provider: AiProvider | None = None
+    ai_target: AiTarget | None = None
+    local_ai_url: str | None = None
+    external_ai_url: str | None = None
+    ai_model: str | None = None
+    ai_api_key: str | None = None
     default_language: AllowedExt | None = None
     autosave: bool | None = None
+    # Legacy aliases
+    ollama_base_url: str | None = None
+    ollama_model: str | None = None
 
 
 class OllamaStatusResponse(BaseModel):
     online: bool
+    provider: AiProvider = "ollama"
+    target: AiTarget = "local"
     base_url: str
     active_model: str
     available_models: list[str] = Field(default_factory=list)
@@ -142,5 +161,5 @@ class GenerateDesignRequest(BaseModel):
 class AiTextResponse(BaseModel):
     content: str
     model: str
-    source: Literal["ollama", "local_fallback"] = "ollama"
+    source: Literal["ollama", "openai_compatible", "local_fallback"] = "ollama"
     offline_notice: str | None = None

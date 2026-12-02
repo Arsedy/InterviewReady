@@ -16,10 +16,11 @@ dist/
 build/
 .vite/
 
-# Environment variables
+# Environment variables & local AI secrets
 .env
 .env.local
 .env.*.local
+data/.ai_key
 
 # Logs
 *.log

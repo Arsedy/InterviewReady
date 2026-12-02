@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: interviewready-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      DATA_DIR: /app/data
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      AI_TARGET: ${AI_TARGET:-local}
+      LOCAL_AI_URL: ${LOCAL_AI_URL:-http://host.docker.internal:11434}
+      EXTERNAL_AI_URL: ${EXTERNAL_AI_URL:-}
+      AI_MODEL: ${AI_MODEL:-qwen2.5:7b}
+      AI_API_KEY: ${AI_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: interviewready-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

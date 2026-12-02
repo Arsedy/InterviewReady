@@ -17,7 +17,9 @@ export function ShellHeader({
   onOpenSettings,
 }: ShellHeaderProps) {
   const isOnline = ollamaStatus?.online ?? false;
-  const modelLabel = ollamaStatus?.active_model ?? "Local model";
+  const modelLabel = ollamaStatus?.active_model ?? "AI model";
+  const providerName =
+    ollamaStatus?.provider === "openai_compatible" ? "vLLM / API" : "Ollama";
 
   return (
     <header className="h-14 shrink-0 bg-surface border-b border-rule px-5 flex items-center justify-between gap-4">
@@ -70,8 +72,8 @@ export function ShellHeader({
           onClick={onOpenSettings}
           title={
             isOnline
-              ? `Connected to local Ollama at ${ollamaStatus?.base_url}`
-              : ollamaStatus?.error ?? "Checking local Ollama status"
+              ? `Connected to ${providerName} (${ollamaStatus?.target}) at ${ollamaStatus?.base_url}`
+              : ollamaStatus?.error ?? "Checking AI service status"
           }
           className={`flex items-center gap-2 px-2.5 py-1.5 rounded-[4px] border text-xs font-medium transition-colors ${
             isOnline
@@ -83,13 +85,15 @@ export function ShellHeader({
             aria-hidden="true"
             className={`w-2 h-2 rounded-full ${isOnline ? "bg-teal" : "bg-ochre"}`}
           />
-          <span>{isOnline ? `Ollama online (${modelLabel})` : "Ollama offline"}</span>
+          <span>
+            {isOnline ? `${providerName} online (${modelLabel})` : `${providerName} offline`}
+          </span>
         </button>
 
         <button
           type="button"
           onClick={onOpenSettings}
-          aria-label="Open local settings"
+          aria-label="Open settings"
           className="p-2 rounded-[4px] border border-rule bg-surface text-ink-muted hover:text-ink hover:border-rule-strong transition-colors"
         >
           <Settings className="w-4 h-4" />

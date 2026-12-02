@@ -7,6 +7,7 @@ import type {
   OllamaStatusResponse,
   RunCodeResponse,
   SettingsModel,
+  SettingsUpdatePayload,
   Status,
   SystemDesignDetail,
   SystemDesignMeta,
@@ -119,7 +120,7 @@ export const api = {
 
   // Settings
   getSettings: () => request<SettingsModel>("/api/settings"),
-  updateSettings: (payload: Partial<SettingsModel>) =>
+  updateSettings: (payload: SettingsUpdatePayload) =>
     request<SettingsModel>("/api/settings", {
       method: "PUT",
       body: JSON.stringify(payload),
