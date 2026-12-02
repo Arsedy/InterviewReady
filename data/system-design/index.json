@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "designs": [
+    {
+      "id": "url-shortener",
+      "title": "URL Shortener (TinyURL)",
+      "difficulty": "medium",
+      "status": "review",
+      "last_practiced": "2026-12-01",
+      "tags": ["base62", "caching", "read-heavy", "key-generation"]
+    },
+    {
+      "id": "distributed-rate-limiter",
+      "title": "Distributed API Rate Limiter",
+      "difficulty": "hard",
+      "status": "todo",
+      "last_practiced": null,
+      "tags": ["redis", "token-bucket", "sliding-window", "api-gateway"]
+    }
+  ]
+}

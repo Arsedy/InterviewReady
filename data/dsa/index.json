@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problems": [
+    {
+      "id": "two-sum",
+      "title": "Two Sum",
+      "category": "Arrays & Hashing",
+      "difficulty": "easy",
+      "status": "solved",
+      "last_practiced": "2026-12-01",
+      "tags": ["hash-map", "array"],
+      "solution_ext": "py"
+    },
+    {
+      "id": "group-anagrams",
+      "title": "Group Anagrams",
+      "category": "Arrays & Hashing",
+      "difficulty": "medium",
+      "status": "review",
+      "last_practiced": "2026-12-01",
+      "tags": ["hash-map", "string", "counting"],
+      "solution_ext": "py"
+    },
+    {
+      "id": "container-with-most-water",
+      "title": "Container With Most Water",
+      "category": "Two Pointers",
+      "difficulty": "medium",
+      "status": "todo",
+      "last_practiced": null,
+      "tags": ["two-pointers", "greedy", "array"],
+      "solution_ext": "py"
+    },
+    {
+      "id": "longest-substring-without-repeating",
+      "title": "Longest Substring Without Repeating Characters",
+      "category": "Sliding Window",
+      "difficulty": "medium",
+      "status": "todo",
+      "last_practiced": null,
+      "tags": ["sliding-window", "hash-set", "string"],
+      "solution_ext": "py"
+    },
+    {
+      "id": "valid-parentheses",
+      "title": "Valid Parentheses",
+      "category": "Stack",
+      "difficulty": "easy",
+      "status": "solved",
+      "last_practiced": "2026-11-30",
+      "tags": ["stack", "string"],
+      "solution_ext": "py"
+    }
+  ]
+}
